@@ -1,0 +1,82 @@
+{
+  "title": "Harbor Inn \u2014 Sample Branching Quest",
+  "start": "intro",
+  "nodes": {
+    "intro": {
+      "speaker": "Mira (Innkeeper)",
+      "mood": "warm",
+      "text": "Welcome in from the rain, traveler! Heard you're heading toward the old lighthouse tonight.",
+      "choices": [
+        {
+          "label": "Ask about the lighthouse key",
+          "next": "ask_key"
+        },
+        {
+          "label": "Ask for local rumors",
+          "next": "rumors"
+        },
+        {
+          "label": "Check my supplies first",
+          "next": "check_bag"
+        }
+      ]
+    },
+    "ask_key": {
+      "speaker": "Mira (Innkeeper)",
+      "mood": "helpful",
+      "text": "The brass key? I keep a spare behind the counter. Take it \u2014 just promise to light the beacon before midnight.",
+      "set_flag": "met_mira",
+      "give_item": "brass_lighthouse_key",
+      "choices": [
+        {
+          "label": "Take the brass key and thank her",
+          "next": "beacon_ready"
+        },
+        {
+          "label": "Ask if there are traps inside",
+          "next": "rumors"
+        }
+      ]
+    },
+    "rumors": {
+      "speaker": "Mira (Innkeeper)",
+      "mood": "curious",
+      "text": "Sailors swear the fog bell rings by itself when a storm rolls in. Bring a lantern \u2014 and grab the spare key if you haven't yet.",
+      "set_flag": "heard_rumor",
+      "choices": [
+        {
+          "label": "Ask for the spare lighthouse key",
+          "next": "ask_key",
+          "hide_if_item": "brass_lighthouse_key"
+        },
+        {
+          "label": "Head out toward the lighthouse",
+          "next": "beacon_ready",
+          "require_item": "brass_lighthouse_key"
+        },
+        {
+          "label": "Back to the inn entrance",
+          "next": "intro"
+        }
+      ]
+    },
+    "check_bag": {
+      "speaker": "Narrator",
+      "mood": "neutral",
+      "text": "You pat your coat pockets. Try saving your progress in Slot 1 below, then explore another branch and reload!",
+      "next": "intro"
+    },
+    "beacon_ready": {
+      "speaker": "Narrator",
+      "mood": "success",
+      "text": "Quest updated: [Light the Harbor Beacon]. Notice how TalkBox tracks flags, inventory items, and Save/Load slots cleanly in JSON.",
+      "set_flag": "quest_beacon_started",
+      "choices": [
+        {
+          "label": "Replay conversation from start",
+          "next": "intro"
+        }
+      ]
+    }
+  }
+}
