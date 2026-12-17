@@ -3,58 +3,245 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" href="data:," />
 <title>TalkBox — Interactive Godot 4 Dialogue &amp; Save Demo</title>
 <style>
-  :root { --bg: #141826; --card: #1e2438; --border: #384466; --accent: #88b2f8; --gold: #f4b85c; --teal: #76d6c2; --text: #f6f8ff; --muted: #9da8c8; }
+  :root {
+    --bg: #141826;
+    --card: #1e2438;
+    --card-deep: #101422;
+    --border: #384466;
+    --accent: #88b2f8;
+    --gold: #f4b85c;
+    --teal: #76d6c2;
+    --text: #f6f8ff;
+    --muted: #b6c0dc;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); padding: 18px 22px; }
-  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
-  h1 { margin: 0; font-size: 21px; }
-  .sub { font-size: 13px; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
-  .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-  .speaker { display: inline-block; background: var(--gold); color: #18141e; font-weight: 800; padding: 5px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
-  .text { min-height: 82px; font-size: 18px; line-height: 1.5; margin-bottom: 16px; cursor: pointer; }
-  .choices { display: flex; flex-direction: column; gap: 8px; }
-  button { background: #2b3554; color: var(--text); border: 1px solid var(--accent); padding: 10px 14px; border-radius: 10px; text-align: left; cursor: pointer; font-weight: 600; font-size: 14px; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px 24px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0 0 4px 0; font-size: 22px; line-height: 1.25; }
+  .sub { font-size: 14px; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; color: var(--teal); }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    min-width: 0;
+  }
+  .dialogue-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .speaker {
+    display: inline-block;
+    background: var(--gold);
+    color: #18141e;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .mood-pill {
+    display: inline-block;
+    background: var(--card-deep);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .text {
+    min-height: 88px;
+    font-size: 18px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    cursor: pointer;
+    padding: 12px 14px;
+    background: var(--card-deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    background: #2b3554;
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.35;
+    transition: background-color 0.12s ease;
+  }
   button:hover { background: #394870; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .continue-btn {
+    background: var(--accent);
+    color: #101422;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .continue-btn:hover { background: #a4c4fb; }
+  .panel-title { font-size: 15px; font-weight: 700; color: var(--teal); margin-bottom: 10px; }
+  .panel-title-gold { font-size: 15px; font-weight: 700; color: var(--gold); margin: 14px 0 8px; }
+  .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .hud-pill {
+    background: var(--card-deep);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
   .slot-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .slot-btn { padding: 6px 10px; font-size: 12px; border-color: var(--teal); }
-  pre { background: #101422; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--teal); overflow-x: auto; }
+  .slot-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+    border-color: var(--teal);
+    text-align: center;
+  }
+  .reset-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+    background: transparent;
+    border-color: var(--border);
+    text-align: center;
+  }
+  .save-msg { margin-top: 10px; min-height: 22px; font-size: 14px; color: var(--muted); }
+  pre {
+    margin: 0;
+    background: var(--card-deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--teal);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+  }
+  @media (max-width: 820px) {
+    body { padding: 14px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .box { padding: 14px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>TalkBox — Live Branching Dialogue &amp; Save Demo</h1>
-    <div class="sub">Runs the exact <code>sample_tavern.json</code> graph included in the Godot 4 GDScript starter kit</div>
-  </div>
-  <div class="sub">Click text to skip typewriter · Full Godot 4 project in Pro kit ($6.99)</div>
-</header>
-<div class="grid">
-  <div class="box">
-    <div class="speaker" id="speaker">...</div>
-    <div class="text" id="body" title="Click to finish typing"></div>
-    <div class="choices" id="choices"></div>
-  </div>
-  <div class="box">
-    <div style="font-weight:700;color:var(--teal);margin-bottom:8px">Live TalkBoxRunner State (JSON)</div>
-    <pre id="stateView"></pre>
-    <div style="font-weight:700;color:var(--gold);margin-top:12px">SaveManager Slots (localStorage)</div>
-    <div class="slot-row">
-      <button class="slot-btn" onclick="saveSlot(1)">Save Slot 1</button>
-      <button class="slot-btn" onclick="loadSlot(1)">Load Slot 1</button>
-      <button class="slot-btn" onclick="saveSlot(2)">Save Slot 2</button>
-      <button class="slot-btn" onclick="loadSlot(2)">Load Slot 2</button>
-      <button class="slot-btn" onclick="resetGame()">Reset</button>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>TalkBox — Live Branching Dialogue &amp; Save Demo</h1>
+      <div class="sub">Runs <code>sample_tavern.json</code> from the Godot 4.2+ pure-GDScript starter kit</div>
     </div>
-    <div class="sub" id="saveMsg" style="margin-top:8px"></div>
-  </div>
+    <div class="sub">Click dialogue text to skip typewriter · MIT License</div>
+  </header>
+  <main class="grid">
+    <section class="box" aria-label="Dialogue player">
+      <div class="dialogue-head">
+        <div class="speaker" id="speaker">...</div>
+        <div class="mood-pill" id="moodBadge">mood: warm</div>
+      </div>
+      <div class="text" id="body" role="button" tabindex="0" title="Click to skip typewriter or advance"></div>
+      <div class="choices" id="choices"></div>
+    </section>
+    <aside class="box" aria-label="Runtime state and save slots">
+      <div class="panel-title">Live TalkBoxRunner State (JSON)</div>
+      <div class="hud-pills">
+        <div class="hud-pill" id="flagsHud">Flags: none</div>
+        <div class="hud-pill" id="itemsHud">Items: none</div>
+      </div>
+      <pre id="stateView"></pre>
+      <div class="panel-title-gold">SaveManager Slots</div>
+      <div class="slot-row">
+        <button type="button" class="slot-btn" data-save-slot="1">Save Slot 1</button>
+        <button type="button" class="slot-btn" data-load-slot="1">Load Slot 1</button>
+        <button type="button" class="slot-btn" data-save-slot="2">Save Slot 2</button>
+        <button type="button" class="slot-btn" data-load-slot="2">Load Slot 2</button>
+        <button type="button" class="reset-btn" id="resetBtn">Reset</button>
+      </div>
+      <div class="save-msg" id="saveMsg" role="status" aria-live="polite"></div>
+    </aside>
+  </main>
 </div>
 <script>
 const GRAPH = {"title": "Harbor Inn \u2014 Sample Branching Quest", "start": "intro", "nodes": {"intro": {"speaker": "Mira (Innkeeper)", "mood": "warm", "text": "Welcome in from the rain, traveler! Heard you're heading toward the old lighthouse tonight.", "choices": [{"label": "Ask about the lighthouse key", "next": "ask_key"}, {"label": "Ask for local rumors", "next": "rumors"}, {"label": "Check my supplies first", "next": "check_bag"}]}, "ask_key": {"speaker": "Mira (Innkeeper)", "mood": "helpful", "text": "The brass key? I keep a spare behind the counter. Take it \u2014 just promise to light the beacon before midnight.", "set_flag": "met_mira", "give_item": "brass_lighthouse_key", "choices": [{"label": "Take the brass key and thank her", "next": "beacon_ready"}, {"label": "Ask if there are traps inside", "next": "rumors"}]}, "rumors": {"speaker": "Mira (Innkeeper)", "mood": "curious", "text": "Sailors swear the fog bell rings by itself when a storm rolls in. Bring a lantern \u2014 and grab the spare key if you haven't yet.", "set_flag": "heard_rumor", "choices": [{"label": "Ask for the spare lighthouse key", "next": "ask_key", "hide_if_item": "brass_lighthouse_key"}, {"label": "Head out toward the lighthouse", "next": "beacon_ready", "require_item": "brass_lighthouse_key"}, {"label": "Back to the inn entrance", "next": "intro"}]}, "check_bag": {"speaker": "Narrator", "mood": "neutral", "text": "You pat your coat pockets. Try saving your progress in Slot 1 below, then explore another branch and reload!", "next": "intro"}, "beacon_ready": {"speaker": "Narrator", "mood": "success", "text": "Quest updated: [Light the Harbor Beacon]. Notice how TalkBox tracks flags, inventory items, and Save/Load slots cleanly in JSON.", "set_flag": "quest_beacon_started", "choices": [{"label": "Replay conversation from start", "next": "intro"}]}}};
+const memorySlots = {};
 let state = { current_id: GRAPH.start, flags: {}, items: [] };
-let fullText = "", shown = 0, timer = null;
+let fullText = "";
+let shown = 0;
+let timer = null;
+
+function setSaveMessage(msg) {
+  document.getElementById("saveMsg").textContent = msg;
+}
+
+function readSlotStorage(n) {
+  const key = "talkbox_slot_" + n;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw !== null) return { raw, storage: "localStorage" };
+  } catch (_err) {
+    const mem = Object.prototype.hasOwnProperty.call(memorySlots, key) ? memorySlots[key] : null;
+    return { raw: mem, storage: "memory" };
+  }
+  if (Object.prototype.hasOwnProperty.call(memorySlots, key)) {
+    return { raw: memorySlots[key], storage: "memory" };
+  }
+  return { raw: null, storage: "localStorage" };
+}
+
+function writeSlotStorage(n, jsonStr) {
+  const key = "talkbox_slot_" + n;
+  memorySlots[key] = jsonStr;
+  try {
+    window.localStorage.setItem(key, jsonStr);
+    return "localStorage";
+  } catch (_err) {
+    return "memory";
+  }
+}
 
 function enterNode(id) {
   const node = GRAPH.nodes[id];
@@ -63,70 +250,134 @@ function enterNode(id) {
   if (node.set_flag) state.flags[node.set_flag] = true;
   if (node.give_item && !state.items.includes(node.give_item)) state.items.push(node.give_item);
   document.getElementById("speaker").textContent = node.speaker;
-  fullText = node.text; shown = 0;
+  document.getElementById("moodBadge").textContent = "mood: " + (node.mood || "neutral");
+  fullText = node.text;
+  shown = 0;
   clearInterval(timer);
+  timer = null;
   const bodyEl = document.getElementById("body");
   bodyEl.textContent = "";
   timer = setInterval(() => {
     shown += 2;
     bodyEl.textContent = fullText.slice(0, shown);
-    if (shown >= fullText.length) clearInterval(timer);
+    if (shown >= fullText.length) {
+      clearInterval(timer);
+      timer = null;
+    }
   }, 28);
   renderChoices(node);
   renderState();
 }
 
-function renderChoices(node) {
-  const box = document.getElementById("choices");
-  box.innerHTML = "";
-  const list = (node.choices || []).filter(ch => {
+function visibleChoicesFor(node) {
+  return (node.choices || []).filter((ch) => {
     if (ch.require_item && !state.items.includes(ch.require_item)) return false;
     if (ch.hide_if_item && state.items.includes(ch.hide_if_item)) return false;
     if (ch.require_flag && !state.flags[ch.require_flag]) return false;
     return true;
   });
+}
+
+function renderChoices(node) {
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  const list = visibleChoicesFor(node);
   if (list.length === 0 && node.next) {
     const b = document.createElement("button");
-    b.textContent = "Continue →";
-    b.onclick = () => enterNode(node.next);
+    b.type = "button";
+    b.className = "continue-btn";
+    b.textContent = "Continue ->";
+    b.addEventListener("click", () => enterNode(node.next));
     box.appendChild(b);
   } else {
-    list.forEach(ch => {
+    list.forEach((ch) => {
       const b = document.createElement("button");
+      b.type = "button";
       b.textContent = ch.label;
-      b.onclick = () => enterNode(ch.next);
+      b.addEventListener("click", () => enterNode(ch.next));
       box.appendChild(b);
     });
   }
 }
 
 function renderState() {
+  const flagList = Object.keys(state.flags).filter((k) => Boolean(state.flags[k]));
+  document.getElementById("flagsHud").textContent = "Flags: " + (flagList.length ? flagList.join(", ") : "none");
+  document.getElementById("itemsHud").textContent = "Items: " + (state.items.length ? state.items.join(", ") : "none");
   document.getElementById("stateView").textContent = JSON.stringify(state, null, 2);
 }
 
-document.getElementById("body").onclick = () => {
-  clearInterval(timer);
-  document.getElementById("body").textContent = fullText;
-};
+function skipOrAdvanceBody() {
+  const bodyEl = document.getElementById("body");
+  if (timer !== null || bodyEl.textContent !== fullText) {
+    clearInterval(timer);
+    timer = null;
+    bodyEl.textContent = fullText;
+    return;
+  }
+  const node = GRAPH.nodes[state.current_id];
+  if (node && visibleChoicesFor(node).length === 0 && node.next) {
+    enterNode(node.next);
+  }
+}
 
 function saveSlot(n) {
-  localStorage.setItem("talkbox_slot_" + n, JSON.stringify(state));
-  document.getElementById("saveMsg").textContent = "Saved state to Slot " + n + "!";
+  const payload = JSON.stringify(state);
+  const mode = writeSlotStorage(n, payload);
+  if (mode === "memory") {
+    setSaveMessage("Saved state to Slot " + n + " (session memory fallback — browser storage blocked).");
+  } else {
+    setSaveMessage("Saved state to Slot " + n + "!");
+  }
 }
 
 function loadSlot(n) {
-  const raw = localStorage.getItem("talkbox_slot_" + n);
-  if (!raw) { document.getElementById("saveMsg").textContent = "Slot " + n + " is empty."; return; }
-  state = JSON.parse(raw);
-  document.getElementById("saveMsg").textContent = "Loaded state from Slot " + n + "!";
-  enterNode(state.current_id);
+  const res = readSlotStorage(n);
+  if (!res.raw) {
+    setSaveMessage("Slot " + n + " is empty.");
+    return;
+  }
+  try {
+    const parsed = JSON.parse(res.raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.current_id || !GRAPH.nodes[parsed.current_id]) {
+      setSaveMessage("Slot " + n + " save data is invalid.");
+      return;
+    }
+    state = {
+      current_id: String(parsed.current_id),
+      flags: parsed.flags && typeof parsed.flags === "object" ? { ...parsed.flags } : {},
+      items: Array.isArray(parsed.items) ? parsed.items.map(String) : [],
+    };
+    const suffix = res.storage === "memory" ? " (session memory)" : "";
+    setSaveMessage("Loaded state from Slot " + n + suffix + "!");
+    enterNode(state.current_id);
+  } catch (_err) {
+    setSaveMessage("Slot " + n + " save data is corrupted and could not be parsed.");
+  }
 }
 
 function resetGame() {
   state = { current_id: GRAPH.start, flags: {}, items: [] };
-  document.getElementById("saveMsg").textContent = "State reset.";
+  setSaveMessage("State reset.");
   enterNode(state.current_id);
 }
+
+const bodyEl = document.getElementById("body");
+bodyEl.addEventListener("click", skipOrAdvanceBody);
+bodyEl.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" || ev.key === " ") {
+    ev.preventDefault();
+    skipOrAdvanceBody();
+  }
+});
+
+document.querySelectorAll("[data-save-slot]").forEach((btn) => {
+  btn.addEventListener("click", () => saveSlot(Number(btn.dataset.saveSlot)));
+});
+document.querySelectorAll("[data-load-slot]").forEach((btn) => {
+  btn.addEventListener("click", () => loadSlot(Number(btn.dataset.loadSlot)));
+});
+document.getElementById("resetBtn").addEventListener("click", resetGame);
 
 enterNode(GRAPH.start);
 </script>
